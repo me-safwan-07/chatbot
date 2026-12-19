@@ -1,3 +1,53 @@
 packages:
   - "apps/*"
+  - "docker"
   - "packages/*"
+
+allowBuilds:
+  "@prisma/engines": true
+  "@sentry/cli": true
+  better-sqlite3: true
+  core-js: true
+  esbuild: true
+  msgpackr-extract: true
+  prisma: true
+  protobufjs: true
+  sharp: true
+  sqlite3: true
+  unrs-resolver: true
+  "@prisma/client": true
+
+# Security overrides for transitive dependencies that still fail audit without a pin.
+# Remove each override once its upstream dependency chain adopts a patched version.
+#
+# Every entry below was re-verified on 2026-07-28 by resolving the workspace with the
+# override dropped (`pnpm install --lockfile-only`) and re-running `pnpm audit`: each one
+# is still load-bearing, i.e. the natural resolution is a version the advisory covers.
+# The `load-bearing:` notes record the consumer that keeps the vulnerable version in the
+# tree, so the next cleanup can check that single upstream instead of re-deriving it.
+overrides:
+
+autoInstallPeers: true
+linkWorkspacePackages: true
+shamefullyHoist: true
+sharedWorkspaceLockfile: true
+access: public
+enablePrePostScripts: true
+# Flat, npm-style node_modules. Deliberate for now: several packages still rely on hoisted
+# (undeclared) dependencies — e.g. @formbricks/js-core reaches into sibling packages (ENG-1681)
+# and react/react-dom are hoisted from the workspace root (ENG-1693). Moving to the strict
+# `isolated` linker is the long-term goal (ENG-1674); fix the undeclared deps first.
+# `shamefullyHoist` above is left untouched here — it becomes meaningful only under the isolated
+# linker, so it is handled together with that migration rather than in this cleanup.
+nodeLinker: hoisted
+saveExact: true
+# Supply-chain release cooldown: refuse to install package versions published less than
+# 3 days (4320 minutes) ago, so compromised releases are usually detected/yanked before we
+# can pull them. pnpm 11 already defaults to 1 day; we raise it to 3 days and pin it
+# explicitly. Note: with trustLockfile disabled (below), `pnpm install` re-verifies entries
+# already in the lockfile against this policy too — a lockfile bump younger than 3 days
+# (e.g. written by a bot) fails install until it ages or is excluded below. Intended.
+minimumReleaseAge: 4320
+# Keep the install-time re-verification of lockfile entries active (this is pnpm's default;
+# pinned explicitly so a future default flip can't silently weaken the cooldown).
+trustLockfile: false

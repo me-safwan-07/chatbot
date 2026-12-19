@@ -1,7 +1,19 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
-  "ui": "tui",
+  "cacheMaxSize": "10GB",
+  "globalDependencies": [
+    ".nvmrc",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "prisma.config.mjs",
+    "turbo.json"
+  ],
   "tasks": {
+    "@chatbot/database#generate": {
+      "dependsOn": ["^generate"],
+      "env": ["DATABASE_URL"],
+      "outputs": ["generated/prisma/**"]
+    },
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
@@ -16,6 +28,19 @@
     "dev": {
       "cache": false,
       "persistent": true
+    },
+    "clean": {
+      "cache": false,
+      "outputs": []
+    },
+    "@chatbot/web#dev": {
+      "cache": false,
+      "dependsOn": [
+        "@chatbot/database#build",
+        "@chatbot/logger#build"
+      ],
+      "persistent": true
     }
-  }
+  },
+  "ui": "stream"
 }

@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
+import { SessionProvider } from "next-auth/react";
 import localFont from "next/font/local";
-import "./globals.css";
+import { NuqsAdapter } from "nuqs/adapters/next/pages";
+import "@/assets/styles/routerProgressBar.css";
+import "@/assets/styles/plate.css";
+import "@/assets/styles/resultsTable.css";
+import "@/assets/styles/custom.css";
+import "@/assets/styles/globals.css";
+import { Provider } from "@/components/provider";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -24,7 +31,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        {children}
+        <Provider>
+          {children}
+        </Provider>
       </body>
     </html>
   );
